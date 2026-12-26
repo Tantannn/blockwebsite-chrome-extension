@@ -12,10 +12,11 @@ test("parseHosts drops comments, www, subdomains of listed sites and help sites"
   assert.deepEqual(parseHosts(text), ["a.com", "b.com"]);
 });
 
-test("isAdultHost checks the list and keywords, but allows help sites", () => {
+test("isAdultHost checks the list and keywords, but not allowed sites", () => {
   assert.ok(isAdultHost("m.listed.com", ["listed.com"]));
   assert.ok(isAdultHost("new-porn-site.com", []));
   assert.ok(!isAdultHost("yourbrainonporn.com", []));
+  assert.ok(!isAdultHost("www.1337x.to", ["1337x.to"]));
   assert.ok(!isAdultHost("example.com", ["listed.com"]));
 });
 

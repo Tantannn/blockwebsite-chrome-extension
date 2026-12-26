@@ -1,4 +1,4 @@
-import { buildAdultRule, downloadAdultDomains, isAdultHost } from "./core/adultList.js";
+import { buildAdultRule, buildAllowRule, downloadAdultDomains, isAdultHost } from "./core/adultList.js";
 import { isCovered, parseDomain } from "./core/domain.js";
 import { ADULT_BLOCKED_PAGE, blockedPageFor, buildRules } from "./core/rules.js";
 import { readState } from "./core/storage.js";
@@ -8,6 +8,7 @@ const CHECK_EVERY_MINUTES = 24 * 60;
 const LIST_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 // Far above the ids of the per-site rules, which count up from 1.
 const ADULT_RULE_ID = 1_000_000;
+const ALLOW_RULE_ID = 1_000_001;
 
 const syncRules = async () => {
   const { domains, adultBlock } = await readState();
@@ -16,7 +17,7 @@ const syncRules = async () => {
 
   await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: currentIds.filter((id) => id !== ADULT_RULE_ID || !adultBlock),
-    addRules: buildRules(domains),
+    addRules: [...buildRules(domains), buildAllowRule(ALLOW_RULE_ID)],
   });
   await chrome.declarativeNetRequest.updateEnabledRulesets(
     adultBlock ? { enableRulesetIds: ["adult"] } : { disableRulesetIds: ["adult"] },

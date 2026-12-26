@@ -5,7 +5,7 @@ export const blockedPageFor = (domain) => `${ADULT_BLOCKED_PAGE}?site=${encodeUR
 export const buildRules = (domains) =>
   domains.map((domain, index) => ({
     id: index + 1,
-    priority: 2,
+    priority: 3,
     action: {
       type: "redirect",
       redirect: { extensionPath: blockedPageFor(domain) },
