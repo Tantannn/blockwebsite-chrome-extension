@@ -1,29 +1,30 @@
 {
   "manifest_version": 3,
   "name": "URL Blocker",
-  "version": "1.0",
-  "description": "Blocks specific URLs",
-  "permissions": [
-    "declarativeNetRequest",
-    "declarativeNetRequestFeedback",
-    "webRequest",
-    "storage",
-    "tabs"
-  ],
+  "version": "2.3",
+  "description": "Blocks distracting and adult websites, and makes unblocking slow on purpose.",
+  "minimum_chrome_version": "123",
+  "permissions": ["alarms", "declarativeNetRequest", "storage", "webNavigation"],
+  "host_permissions": ["<all_urls>"],
   "action": {
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "hello_extensions.png",
-      "48": "hello_extensions.png",
-      "128": "hello_extensions.png"
-    }
+    "default_popup": "popup/popup.html",
+    "default_icon": "icons/icon-128.png"
   },
   "background": {
-    "service_worker": "background.js"
+    "service_worker": "worker.js",
+    "type": "module"
   },
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "adult", "enabled": true, "path": "rules/adult.json" }
+    ]
+  },
+  "web_accessible_resources": [
+    { "resources": ["blocked/blocked.html"], "matches": ["<all_urls>"] }
+  ],
   "icons": {
-    "16": "hello_extensions.png",
-    "48": "hello_extensions.png",
-    "128": "hello_extensions.png"
+    "16": "icons/icon-128.png",
+    "48": "icons/icon-128.png",
+    "128": "icons/icon-128.png"
   }
 }

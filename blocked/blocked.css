@@ -1,0 +1,27 @@
+:root {
+  --page: light-dark(#d5f0ea, #0d2b2a);
+  --title: light-dark(#0b5a52, #7fe3d2);
+  --stand: light-dark(#ffe08a, #5c4300);
+  --drink: light-dark(#b5dcff, #0f4370);
+  --return: light-dark(#ffc9b8, #6e2c18);
+}
+
+body { background: var(--page); }
+.page main { width: min(680px, 100%); gap: 24px; padding: 40px; border: 0; border-radius: 24px; }
+.page h1 { font-size: clamp(30px, 6vw, 44px); color: var(--title); }
+.lead { font-size: 22px; }
+
+ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  font-size: 22px;
+  font-weight: 600;
+}
+li span { font-size: 32px; line-height: 1; }
+.stand { background: var(--stand); }
+.drink { background: var(--drink); }
+.return { background: var(--return); }

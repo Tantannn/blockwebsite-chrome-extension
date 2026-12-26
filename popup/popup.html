@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>URL Blocker</title>
+  <link rel="stylesheet" href="../core/theme.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <section class="card current">
+      <p class="muted">Current site</p>
+      <h1 id="currentSite">…</h1>
+      <button id="blockCurrent" class="primary" disabled>Block this site</button>
+    </section>
+
+    <form id="addForm">
+      <input id="addInput" aria-label="Website to block" placeholder="Add a site, e.g. youtube.com" autocomplete="off" spellcheck="false">
+      <button type="submit">Block</button>
+    </form>
+    <p id="message" class="error" role="alert" hidden></p>
+
+    <!--<section class="card adult">
+      <div>
+        <h2>Adult sites</h2>
+        <p id="adultStatus" class="muted"></p>
+      </div>
+      <button id="adultButton"></button>
+    </section>-->
+
+    <section>
+      <h2>Blocked sites <span id="count" class="muted"></span></h2>
+      <p id="empty" class="muted" hidden>Nothing blocked yet.</p>
+      <ul id="blockedList"></ul>
+    </section>
+  </main>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText" class="muted">Undoing this takes a long challenge and a 24-hour wait.</p>
+      <div class="actions">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="block" class="primary">Block</button>
+      </div>
+    </form>
+  </dialog>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+form { display: grid; gap: 12px; }
+canvas { width: 100%; border: 1px solid var(--border); border-radius: 8px; }
+progress { width: 100%; accent-color: var(--accent); }
+textarea { width: 100%; resize: vertical; }
+#codeInput { font-size: 20px; letter-spacing: 0.2em; text-transform: uppercase; }
+#pledge { padding: 12px; border-left: 3px solid var(--accent); user-select: none; }
+#error:empty { display: none; }
