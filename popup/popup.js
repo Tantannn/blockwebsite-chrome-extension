@@ -4,6 +4,7 @@ import {
   ADULT_TARGET,
   addDomain,
   cancelUnlock,
+  closedDomains,
   enableAdultBlock,
   readState,
   statusOf,
@@ -11,6 +12,8 @@ import {
 import { formatDuration } from "../core/unlock.js";
 
 const byId = (id) => document.getElementById(id);
+
+const isAllowedIncognitoAccess = await chrome.extension.isAllowedIncognitoAccess();
 
 let currentDomain = null;
 let state = await readState();
@@ -36,6 +39,11 @@ const STATUS_VIEWS = {
     text: (left) => `Confirm within ${left}`,
     label: "Confirm",
     run: openUnlockPage,
+  },
+  open: {
+    text: (left) => `Open for ${left}`,
+    label: "Block now",
+    run: addDomain,
   },
 };
 
@@ -78,7 +86,7 @@ const renderCurrent = () => {
   byId("currentSite").textContent = currentDomain ?? "Not a website";
 
   const alreadyBlocked =
-    currentDomain !== null && isCovered(currentDomain, state.domains);
+    currentDomain !== null && isCovered(currentDomain, closedDomains(state));
   button.disabled = currentDomain === null || alreadyBlocked;
   button.textContent = alreadyBlocked ? "Already blocked" : "Block this site";
 };
@@ -131,7 +139,11 @@ const askConfirm = (domain) =>
     const dialog = byId("confirmDialog");
     byId("confirmTitle").textContent = `Block ${domain}?`;
     dialog.returnValue = "";
-    dialog.addEventListener("close", () => resolve(dialog.returnValue === "block"), { once: true });
+    dialog.addEventListener(
+      "close",
+      () => resolve(dialog.returnValue === "block"),
+      { once: true },
+    );
     dialog.showModal();
   });
 
@@ -141,7 +153,9 @@ const confirmAndBlock = async (domain) => {
   return isConfirmed;
 };
 
-byId("blockCurrent").addEventListener("click", () => confirmAndBlock(currentDomain));
+byId("blockCurrent").addEventListener("click", () =>
+  confirmAndBlock(currentDomain),
+);
 
 byId("addForm").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -153,7 +167,7 @@ byId("addForm").addEventListener("submit", async (event) => {
     );
     return;
   }
-  if (isCovered(domain, state.domains)) {
+  if (isCovered(domain, closedDomains(state))) {
     showMessage(`${domain} is already blocked.`);
     return;
   }
@@ -176,3 +190,8 @@ const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 currentDomain = parseDomain(tab?.url ?? "");
 render();
 setInterval(tick, 1000);
+
+byId("incognitoWarning").hidden = isAllowedIncognitoAccess;
+byId("incognitoWarningBtn").addEventListener("click", () =>
+  chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` }),
+);

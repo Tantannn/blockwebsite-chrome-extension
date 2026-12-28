@@ -13,6 +13,7 @@ After changing or updating the files, click **Reload** on the extension. A brows
 ## How unblocking works
 
 Solve 20 codes and type a text, wait 24 hours, then do the challenge again within the next 24 hours.
+The site then opens for 1 hour and is blocked again by itself.
 If you miss that window, the site stays blocked. The numbers are in `core/unlock.js` and `core/challenge.js`.
 
 ## Block adult sites on the whole PC (optional)

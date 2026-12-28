@@ -42,3 +42,5 @@ dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 dialog form { display: grid; gap: 8px; }
 dialog h2 { font-size: 16px; overflow-wrap: anywhere; }
 .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+.warning { display: grid; gap: 8px; }

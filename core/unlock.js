@@ -2,8 +2,10 @@ const HOUR_MS = 60 * 60 * 1000;
 
 export const WAIT_MS = 24 * HOUR_MS;
 export const CONFIRM_WINDOW_MS = 24 * HOUR_MS;
+export const OPEN_MS = HOUR_MS;
 
 // Lifecycle: blocked -> waiting (24h) -> ready (24h window) -> blocked again if not confirmed.
+// A confirmed site is open for OPEN_MS, then blocked again; see isOpen.
 export const getUnlockStatus = (requestedAt, now) => {
   if (requestedAt === undefined) return { kind: "blocked" };
 
@@ -21,3 +23,5 @@ export const formatDuration = (ms) => {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   return `${pad(hours)}:${pad(minutes)}:${pad(totalSeconds % 60)}`;
 };
+
+export const isOpen = (openUntil, now) => openUntil !== undefined && openUntil > now;

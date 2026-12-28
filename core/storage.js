@@ -1,9 +1,9 @@
 import { parseDomain } from "./domain.js";
-import { getUnlockStatus } from "./unlock.js";
+import { OPEN_MS, getUnlockStatus, isOpen } from "./unlock.js";
 
 export const ADULT_TARGET = "@adult";
 
-const KEYS = ["blockedUrls", "adultBlock", "unlockRequests"];
+const KEYS = ["blockedUrls", "adultBlock", "unlockRequests", "openUntil"];
 
 export const readState = async () => {
   const stored = await chrome.storage.local.get(KEYS);
@@ -12,6 +12,7 @@ export const readState = async () => {
     domains: [...new Set(domains)],
     adultBlock: stored.adultBlock ?? true,
     unlockRequests: stored.unlockRequests ?? {},
+    openUntil: stored.openUntil ?? {},
   };
 };
 
@@ -29,11 +30,28 @@ const without = (requests, target) =>
 export const isBlocked = (state, target) =>
   target === ADULT_TARGET ? state.adultBlock : state.domains.includes(target);
 
-export const statusOf = (state, target, now = Date.now()) =>
-  getUnlockStatus(state.unlockRequests[target], now);
+export const statusOf = (state, target, now = Date.now()) => {
+  const until = state.openUntil[target];
+  return isOpen(until, now) ? { kind: "open", until } : getUnlockStatus(state.unlockRequests[target], now);
+};
 
+// The sites to block right now: everything on the list that is not open.
+export const closedDomains = ({ domains, openUntil }, now = Date.now()) =>
+  domains.filter((domain) => !isOpen(openUntil[domain], now));
+
+// Adding a site that is open right now blocks it again at once.
 export const addDomain = (domain) =>
-  mutate(({ domains }) => (domains.includes(domain) ? null : { blockedUrls: [...domains, domain] }));
+  mutate(({ domains, openUntil }) => {
+    if (!domains.includes(domain)) return { blockedUrls: [...domains, domain] };
+    return domain in openUntil ? { openUntil: without(openUntil, domain) } : null;
+  });
+
+export const removeEndedOpenings = () =>
+  mutate(({ openUntil }) => {
+    const now = Date.now();
+    const current = Object.entries(openUntil).filter(([, until]) => isOpen(until, now));
+    return current.length < Object.keys(openUntil).length ? { openUntil: Object.fromEntries(current) } : null;
+  });
 
 export const enableAdultBlock = () => mutate(() => ({ adultBlock: true }));
 
@@ -54,5 +72,5 @@ export const confirmUnlock = (target) =>
     const unlockRequests = without(state.unlockRequests, target);
     return target === ADULT_TARGET
       ? { adultBlock: false, unlockRequests }
-      : { blockedUrls: state.domains.filter((domain) => domain !== target), unlockRequests };
+      : { openUntil: { ...state.openUntil, [target]: Date.now() + OPEN_MS }, unlockRequests };
   });

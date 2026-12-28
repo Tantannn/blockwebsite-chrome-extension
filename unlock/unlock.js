@@ -79,6 +79,13 @@ const render = async () => {
     return;
   }
 
+  if (status.kind === "open") {
+    showStep(null);
+    setText(`${targetName} is open for 1 hour`, "After that it is blocked again by itself. You can close this tab.");
+    byId("keepButton").hidden = true;
+    return;
+  }
+
   const isReady = status.kind === "ready";
   setText(
     isReady ? `Confirm unblocking: ${targetName}` : `Unblock ${targetName}?`,
